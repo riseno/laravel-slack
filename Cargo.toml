@@ -1,0 +1,56 @@
+[package]
+name = "laravel-slack"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Interactive Slack apps for Laravel Rust: slash commands, events, modals, shortcuts, App Home, OAuth and Socket Mode."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/riseno/laravel-slack"
+keywords = ["laravel", "slack", "bolt", "slack-api", "chatops"]
+categories = ["web-programming", "api-bindings"]
+publish = false
+# Git already leaves it out. This keeps it out when packaging outside git too.
+exclude = [".env"]
+
+[features]
+# The `slack_installations` table and `DatabaseTokenStore`, for apps installed in many workspaces.
+# laravel-rust 0.2.0's `database` builds only with a driver, which the application enables, such as
+# `database-postgres`, and the tests' dev-dependency does with `database-sqlite`.
+database = ["laravel/database"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "=0.2.0", default-features = false }
+# Socket Mode's WebSocket client. Its TLS is rustls with the `ring` provider that Laravel installs
+# when the application starts, and the system's root certificates.
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
+# The rest are already in laravel-rust's dependency tree. `hmac`, `sha2` and `hex` check Slack's
+# request signatures, as `laravel::slack::interactions` does; `async-trait` makes `TokenStore` a
+# trait object.
+async-trait = "0.1"
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+hex = "0.4"
+hmac = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+tracing = "0.1"
+url = "2"
+
+[dev-dependencies]
+# SQLite for the token store's tests.
+laravel = { package = "laravel-rust", version = "=0.2.0", default-features = false, features = ["database-sqlite"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
+# Already in laravel-rust's dependency tree. A test reads every log line of a run.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
+
+# An app to try the crate in a real workspace, as the README's "Trying it out" says.
+[[example]]
+name = "slack-demo"
+
+[[test]]
+name = "token_store"
+required-features = ["database"]

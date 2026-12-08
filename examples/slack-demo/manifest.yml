@@ -1,0 +1,46 @@
+# The demo's Slack app. At https://api.slack.com/apps, choose Create New App → From a manifest,
+# pick a workspace where you may install apps, and paste this file. It uses Socket Mode, so the
+# app needs no public URL. The README's "Trying it out" turns it to HTTP for the OAuth install.
+_metadata:
+  major_version: 1
+display_information:
+  name: laravel-slack demo
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: laravel-slack demo
+    always_online: false
+  shortcuts:
+    - name: Deploy
+      type: global
+      callback_id: deploy
+      description: Open the deploy modal
+  slash_commands:
+    - command: /deploy
+      description: Deploy a service
+      usage_hint: "[api|web|worker]"
+      should_escape: false
+    - command: /deploys
+      description: List the last deploys
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - chat:write
+      - chat:write.public
+      - commands
+      - reactions:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_home_opened
+      - app_mention
+  interactivity:
+    is_enabled: true
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
