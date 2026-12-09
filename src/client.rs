@@ -233,8 +233,8 @@ pub struct AuthTest {
 }
 
 /// Post `reply` to a response URL, as `laravel::slack::Interaction` replies, whose own `respond`
-/// is private. An empty reply sends nothing. The URL is a secret, so no error holds the HTTP
-/// client's error, which names it.
+/// is private. An empty reply sends nothing. The URL is a secret, so `redact_url` keeps its path
+/// out of the HTTP client's span and log, and no error holds the HTTP client's error.
 pub(crate) async fn respond(url: Option<&str>, reply: &crate::Reply) -> laravel::Result<()> {
     let Some(body) = reply.to_json() else {
         return Ok(());
@@ -243,6 +243,7 @@ pub(crate) async fn respond(url: Option<&str>, reply: &crate::Reply) -> laravel:
         .ok_or_else(|| laravel::Error::msg("this Slack request has no response URL to reply to"))?;
     let response = HTTP
         .post(url)
+        .redact_url()
         .json(body)
         .timeout(laravel::config().slack.timeout)
         .send()
@@ -270,6 +271,7 @@ pub(crate) async fn upload(url: &str, content: Vec<u8>) -> Result<(), Error> {
     };
     let response = HTTP
         .post(url)
+        .redact_url()
         .body(content, "application/octet-stream")
         .timeout(laravel::config().slack.timeout)
         .send()

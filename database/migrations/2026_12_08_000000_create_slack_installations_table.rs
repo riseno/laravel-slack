@@ -1,8 +1,8 @@
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 /// One row per installation, keyed by its organization and workspace, with `""` for what's
 /// missing. The installation itself, with its bot token, is encrypted with `APP_KEY`.
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("slack_installations", |table| {
             table.id();

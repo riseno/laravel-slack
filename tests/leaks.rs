@@ -1,6 +1,7 @@
 //! What the crate puts in spans and logs, at every level: never a bot or app token, the signing
-//! secret or a signature, or what an OAuth exchange sends. Alone in its test binary, with one
-//! test, since `tracing` caches which callsites are on across threads.
+//! secret or a signature, what an OAuth exchange sends, or the path of a response URL or an upload
+//! URL. Alone in its test binary, with one test, since `tracing` caches which callsites are on
+//! across threads.
 
 mod common;
 
@@ -9,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use laravel::http::client;
 use laravel::testing::prelude::*;
-use laravel_slack::{Slack, SlackClient};
+use laravel_slack::{Slack, SlackClient, Upload};
 use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Subscriber};
@@ -54,7 +55,7 @@ impl<S: Subscriber> Layer<S> for Captured {
 }
 
 #[laravel::test]
-async fn no_token_secret_signature_or_oauth_exchange_reaches_a_span_or_a_log_line() {
+async fn no_token_secret_signature_oauth_exchange_or_secret_url_reaches_a_span_or_a_log_line() {
     let captured = Captured::default();
     let _subscriber =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(captured.clone()));
@@ -77,7 +78,12 @@ async fn no_token_secret_signature_or_oauth_exchange_reaches_a_span_or_a_log_lin
                 json!({ "ok": true, "access_token": "xoxb-installed-secret", "scope": "commands", "bot_user_id": "U0", "app_id": "A1", "team": { "id": "T1", "name": "Acme" } }),
             )
             .with("slack.com/api/chat.postMessage", json!({ "ok": false, "error": "invalid_auth" }))
+            .with(
+                "slack.com/api/files.getUploadURLExternal",
+                json!({ "ok": true, "upload_url": "https://files.slack.com/upload/v1/secret-upload", "file_id": "F1" }),
+            )
             .with("slack.com/api/*", slack_ok())
+            .with("files.slack.com/*", 500)
             .with("hooks.slack.com/*", 500);
 
         // The install, and a refused exchange...
@@ -110,6 +116,7 @@ async fn no_token_secret_signature_or_oauth_exchange_reaches_a_span_or_a_log_lin
         let client = slack.client_for(&laravel_slack::Workspace::team("T1")).await.unwrap();
         client.chat_post_message("C1", "hi").await.unwrap_err();
         SlackClient::new("xoxb-direct-secret").reactions_add("C1", "1.1", "eyes").await.unwrap();
+        client.upload(Upload::new("report.csv", "day")).await.unwrap_err();
         app.command("slack:socket").await;
     })
     .await;
@@ -119,6 +126,8 @@ async fn no_token_secret_signature_or_oauth_exchange_reaches_a_span_or_a_log_lin
     // The calls were traced...
     assert!(has("https://slack.com/api/oauth.v2.access"), "{lines:#?}");
     assert!(has("https://slack.com/api/views.open"), "{lines:#?}");
+    assert!(has("https://hooks.slack.com"), "{lines:#?}");
+    assert!(has("https://files.slack.com"), "{lines:#?}");
     for secret in [
         SECRET,
         "client-secret-value",
@@ -127,6 +136,8 @@ async fn no_token_secret_signature_or_oauth_exchange_reaches_a_span_or_a_log_lin
         "xoxb-direct-secret",
         "xapp-1-secret-app-token",
         "forged-signature",
+        "secret-response",
+        "secret-upload",
         &signatures[0][3..],
         &signatures[1][3..],
     ] {

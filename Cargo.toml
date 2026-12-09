@@ -1,6 +1,6 @@
 [package]
 name = "laravel-slack"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 description = "Interactive Slack apps for Laravel Rust: slash commands, events, modals, shortcuts, App Home, OAuth and Socket Mode."
@@ -18,12 +18,12 @@ features = ["database", "laravel/database-sqlite"]
 
 [features]
 # The `slack_installations` table and `DatabaseTokenStore`, for apps installed in many workspaces.
-# laravel-rust 0.2.0's `database` builds only with a driver, which the application enables, such as
+# laravel-rust 0.3.0's `database` builds only with a driver, which the application enables, such as
 # `database-postgres`, and the tests' dev-dependency does with `database-sqlite`.
 database = ["laravel/database"]
 
 [dependencies]
-laravel = { package = "laravel-rust", version = "=0.2.0", default-features = false }
+laravel = { package = "laravel-rust", version = "=0.3.0", default-features = false }
 # Socket Mode's WebSocket client. Its TLS is rustls with the `ring` provider that Laravel installs
 # when the application starts, and the system's root certificates.
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
@@ -45,7 +45,7 @@ url = "2"
 
 [dev-dependencies]
 # SQLite for the token store's tests.
-laravel = { package = "laravel-rust", version = "=0.2.0", default-features = false, features = ["database-sqlite"] }
+laravel = { package = "laravel-rust", version = "=0.3.0", default-features = false, features = ["database-sqlite"] }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
 # Already in laravel-rust's dependency tree. A test reads every log line of a run.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }

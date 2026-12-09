@@ -53,6 +53,25 @@ async fn requests_slack_didnt_sign_just_now_are_refused(app: Application) {
     http.assert_nothing_sent();
 }
 
+#[laravel::test(app = create)]
+async fn the_signature_takes_the_csrf_tokens_place(app: Application) {
+    let body = json!({ "type": "url_verification", "challenge": "c" }).to_string();
+    let (timestamp, signature) = sign(&body, 0);
+
+    let response = app
+        .post("/slack/events")
+        .header("content-type", "application/json")
+        .header("sec-fetch-site", "cross-site")
+        .header("x-slack-request-timestamp", &timestamp)
+        .header("x-slack-signature", &signature)
+        .body(body)
+        .await;
+
+    // Not `PreventRequestForgery`'s `403` `TokenMismatch`.
+    response.assert_ok();
+    assert_eq!(response.header("x-csrf-error"), None);
+}
+
 #[laravel::test]
 async fn without_a_signing_secret_nothing_gets_through() {
     let app = configure().with_env("SLACK_SIGNING_SECRET", "").create();

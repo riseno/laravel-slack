@@ -2,11 +2,13 @@
 
 Interactive Slack apps for [Laravel Rust](https://laravel.com/rust), in the way [Bolt](https://docs.slack.dev/tools/bolt-js) builds them: slash commands, the Events API, modals with validation, shortcuts, App Home, a typed Web API client, the OAuth install for many workspaces, and Socket Mode for development without a public URL. It sits next to the framework's own [`laravel::slack`](https://laravel.com/rust/docs/slack), which sends Block Kit messages as notifications and runs the `#[slack::action]` behind their buttons and menus, and both work in the same app.
 
-Requires Rust 1.99 or newer and `laravel-rust` 0.2.0:
+Requires Rust 1.99 or newer and `laravel-rust` 0.3.0:
 
 ```toml
-laravel-slack = "0.1"
+laravel-slack = "0.2"
 ```
+
+laravel-slack 0.1.x is for `laravel-rust` 0.2.
 
 Register the provider in `src/app.rs`, with a callback that registers your handlers:
 
@@ -45,7 +47,7 @@ The crate reuses what the framework makes public, and mirrors what it keeps priv
 
 | Mirrored | Why |
 | --- | --- |
-| The `v0` signature check, five minutes either way | `verify` is private in `laravel-rust-notifications` 0.2.0, `src/slack/interaction.rs`, and so is the HMAC helper it calls, `laravel_core::crypt::hmac`, which the `laravel` facade doesn't re-export |
+| The `v0` signature check, five minutes either way | `verify` is private in `laravel-rust-notifications` 0.3.0, `src/slack/interaction.rs`, and so is the HMAC helper it calls, `laravel_core::crypt::hmac`, which the `laravel` facade doesn't re-export |
 | Posting to a response URL | `Interaction::respond` is private in the same file, and `Interaction` only comes from a button click |
 | The `oauth.v2.access` exchange | `slack::install`'s `Installation` has no Enterprise organization, and an organization's install, whose `team` is `null`, doesn't decode into it (`src/slack/install.rs`) |
 
@@ -305,7 +307,7 @@ With `SLACK_CLIENT_ID` set, the provider registers `GET /slack/install` and `GET
 
 A `TokenStore` saves, finds and deletes an `Installation`: its bot token, bot user, scopes, app, `workspace`, the installing user, and the incoming webhook when the app asks for `incoming-webhook`. With a store, each request's handler gets a client with the token of its own workspace, found by the request's `team_id`, or by its `enterprise_id` alone for an app installed on a whole Enterprise organization. A workspace without an installation gets a client without a token, whose calls Slack refuses with `not_authed`. Without a store, every client has `SLACK_BOT_TOKEN`. `app_uninstalled`, and a `tokens_revoked` for the bot, delete the workspace's installation.
 
-The `database` feature adds `DatabaseTokenStore` and the migration of its `slack_installations` table, which `migrate` runs with your own. Each row is keyed by its organization and workspace, and holds the installation encrypted with `APP_KEY`. Enable the feature and your driver's, such as `laravel-rust`'s `database-postgres`, as `laravel-rust` 0.2.0's `database` doesn't build without a driver. Implement `TokenStore` with `#[async_trait]` to keep the tokens elsewhere.
+The `database` feature adds `DatabaseTokenStore` and the migration of its `slack_installations` table, which `migrate` runs with your own. Each row is keyed by its organization and workspace, and holds the installation encrypted with `APP_KEY`. Enable the feature and your driver's, such as `laravel-rust`'s `database-postgres`, as `laravel-rust` 0.3.0's `database` doesn't build without a driver. Implement `TokenStore` with `#[async_trait]` to keep the tokens elsewhere.
 
 ## Socket Mode
 
@@ -322,7 +324,7 @@ Socket Mode payloads aren't signed, but `slack::interactions` takes only a signe
 
 ## The route's answers
 
-The route is registered with `routing.routes(..)`, outside the `web` group, so it has no session and `PreventRequestForgery` doesn't check it: the signature takes the CSRF token's place.
+The route is registered with `routing.routes(..)`, outside the `web` group, so it has no session and `PreventRequestForgery` doesn't check it: the signature takes the CSRF token's place, and Slack never gets the `403` with `TokenMismatch` that a missing CSRF token gets.
 
 | Response | When |
 | --- | --- |
@@ -334,7 +336,7 @@ The route is registered with `routing.routes(..)`, outside the `web` group, so i
 
 ## Logging
 
-The crate never logs a token, the signing secret, a signature, or what an OAuth exchange sends or answers, and the `Debug` output of `SlackClient`, `Installation`, `Command`, `SlackAppConfig` and `UploadUrl` leaves them out. Laravel's HTTP client puts each request's URL in its `http_client` span and its `debug` log, but never its headers or body, so the token, which goes in the `Authorization` header, and the client secret and code, which go in the body, stay out of both. A response URL and an upload URL are secrets in their paths, which the span does record, as it does for `laravel::slack`'s own replies. `tests/leaks.rs` reads every span and log line of an install, signed requests, failing calls and `slack:socket`, at every level, and finds none of the secrets.
+The crate never logs a token, the signing secret, a signature, or what an OAuth exchange sends or answers, and the `Debug` output of `SlackClient`, `Installation`, `Command`, `SlackAppConfig` and `UploadUrl` leaves them out. Laravel's HTTP client puts each request's URL in its `http_client` span and its `debug` log, but never its headers or body, so the token, which goes in the `Authorization` header, and the client secret and code, which go in the body, stay out of both. A response URL and an upload URL are secrets in their paths, so the crate posts to them with `redact_url`, which keeps only `https://hooks.slack.com` or `https://files.slack.com` in the span and the log, as `laravel::slack` does for its own replies. `tests/leaks.rs` reads every span and log line of an install, signed requests, failing calls and `slack:socket`, at every level, and finds none of the secrets.
 
 ## Testing your app
 
@@ -391,7 +393,7 @@ Set `SLACK_SIGNING_SECRET` to the test's secret, and add `hmac = "0.13"`, `sha2 
 
 ## Testing the crate
 
-The unit tests sit next to the code they test: the signature against Slack's own example and its five minutes either way, a slash command's form, replies, the view builder's JSON, state values, `response_action`s, event routes, workspace keys, Socket Mode's frames and acknowledgments, and a queued handler released for as long as a long `Retry-After` asks. `tests/events.rs` posts signed requests through Laravel's test client: refused signatures, `url_verification`, an event of each type, retries of one event, an event the queue refused, the Home tab, and bodies that aren't Slack's. `tests/commands.rs` answers commands at once and from the queue, `tests/modals.rs` opens a modal, submits it with Laravel's validation errors and the handler's own, then for real, and runs shortcuts, a Home tab button and `view_closed`. `tests/web_api.rs` calls every Web API method against `client::fake()`, Slack's refusals, a `429` waited out and one that's too long. `tests/oauth.rs` installs with a fake token exchange, refuses a forged or used `state` and a cancelled install, decodes an organization's install, gives each workspace's request its own token, and forgets an uninstalled one. `tests/token_store.rs`, with the `database` feature, keeps installations encrypted in SQLite. `tests/socket.rs` runs `slack:socket` against a local WebSocket server that sends a hello, an envelope of each kind and the disconnect, and checks each acknowledgment. `tests/builtin.rs` clicks Laravel's `Button::action` and `Select` through the crate's route and through `slack::interactions`' own, in one app. `tests/leaks.rs` reads every span and log line, and `tests/demo.rs` drives the demo app.
+The unit tests sit next to the code they test: the signature against Slack's own example and its five minutes either way, a slash command's form, replies, the view builder's JSON, state values, `response_action`s, event routes, workspace keys, Socket Mode's frames and acknowledgments, and a queued handler released for as long as a long `Retry-After` asks. `tests/events.rs` posts signed requests through Laravel's test client: refused signatures, a cross-site one with no CSRF token, `url_verification`, an event of each type, retries of one event, an event the queue refused, the Home tab, and bodies that aren't Slack's. `tests/commands.rs` answers commands at once and from the queue, `tests/modals.rs` opens a modal, submits it with Laravel's validation errors and the handler's own, then for real, and runs shortcuts, a Home tab button and `view_closed`. `tests/web_api.rs` calls every Web API method against `client::fake()`, Slack's refusals, a `429` waited out and one that's too long. `tests/oauth.rs` installs with a fake token exchange, refuses a forged or used `state` and a cancelled install, decodes an organization's install, gives each workspace's request its own token, and forgets an uninstalled one. `tests/token_store.rs`, with the `database` feature, keeps installations encrypted in SQLite. `tests/socket.rs` runs `slack:socket` against a local WebSocket server that sends a hello, an envelope of each kind and the disconnect, and checks each acknowledgment. `tests/builtin.rs` clicks Laravel's `Button::action` and `Select` through the crate's route and through `slack::interactions`' own, in one app. `tests/leaks.rs` reads every span and log line, and `tests/demo.rs` drives the demo app.
 
 ## License
 
