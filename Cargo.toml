@@ -9,9 +9,12 @@ readme = "README.md"
 repository = "https://github.com/riseno/laravel-slack"
 keywords = ["laravel", "slack", "bolt", "slack-api", "chatops"]
 categories = ["web-programming", "api-bindings"]
-publish = false
 # Git already leaves it out. This keeps it out when packaging outside git too.
 exclude = [".env"]
+
+[package.metadata.docs.rs]
+# `database` needs a driver to build.
+features = ["database", "laravel/database-sqlite"]
 
 [features]
 # The `slack_installations` table and `DatabaseTokenStore`, for apps installed in many workspaces.

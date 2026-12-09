@@ -2,10 +2,10 @@
 
 Interactive Slack apps for [Laravel Rust](https://laravel.com/rust), in the way [Bolt](https://docs.slack.dev/tools/bolt-js) builds them: slash commands, the Events API, modals with validation, shortcuts, App Home, a typed Web API client, the OAuth install for many workspaces, and Socket Mode for development without a public URL. It sits next to the framework's own [`laravel::slack`](https://laravel.com/rust/docs/slack), which sends Block Kit messages as notifications and runs the `#[slack::action]` behind their buttons and menus, and both work in the same app.
 
-Requires Rust 1.99 or newer and `laravel-rust` 0.2.0. The crate isn't on crates.io yet:
+Requires Rust 1.99 or newer and `laravel-rust` 0.2.0:
 
 ```toml
-laravel-slack = { git = "https://github.com/riseno/laravel-slack" }
+laravel-slack = "0.1"
 ```
 
 Register the provider in `src/app.rs`, with a callback that registers your handlers:
