@@ -29,7 +29,7 @@ pub async fn events(
     headers: HeaderMap,
     body: Bytes,
 ) -> laravel::Result<Response> {
-    crate::signature::verify(&crate::signature::secret()?, &headers, &body)?;
+    crate::http::signature::verify(&crate::http::signature::secret()?, &headers, &body)?;
 
     let json = headers
         .get("content-type")

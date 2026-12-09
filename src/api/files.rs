@@ -116,7 +116,7 @@ impl SlackClient {
         let url = self
             .files_get_upload_url_external(&upload.filename, upload.content.len())
             .await?;
-        crate::client::upload(&url.upload_url, std::mem::take(&mut upload.content)).await?;
+        crate::api::client::upload(&url.upload_url, std::mem::take(&mut upload.content)).await?;
 
         self.files_complete_upload_external(&url.file_id, &upload)
             .await

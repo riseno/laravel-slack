@@ -334,7 +334,7 @@ impl Slack {
         &self,
         payload: Value,
     ) -> laravel::Result<Option<Value>> {
-        let workspace = crate::payload::workspace(&payload);
+        let workspace = crate::interactions::payload::workspace(&payload);
         let client = || self.client_for(&workspace);
         let callback_id = payload["callback_id"]
             .as_str()
@@ -416,8 +416,11 @@ async fn forward(payload: &Value) -> laravel::Result<()> {
     let body =
         serde_urlencoded::to_string([("payload", payload.to_string())]).map_err(|_| malformed())?;
     let timestamp = laravel::now().timestamp().as_second().to_string();
-    let signature =
-        crate::signature::sign(&crate::signature::secret()?, &timestamp, body.as_bytes());
+    let signature = crate::http::signature::sign(
+        &crate::http::signature::secret()?,
+        &timestamp,
+        body.as_bytes(),
+    );
     let mut headers = HeaderMap::new();
     headers.insert(
         "content-type",

@@ -2,7 +2,7 @@ use std::fmt;
 
 use serde_json::Value;
 
-use crate::payload::text;
+use crate::interactions::payload::text;
 use crate::{Error, Reply, SlackClient, View, ViewInfo, Workspace};
 
 /// A button or menu used with an action ID that [`Slack::action`](crate::Slack::action) routes,
@@ -41,13 +41,13 @@ impl BlockAction {
             action_id: text(&action["action_id"]).unwrap_or_default(),
             block_id: text(&action["block_id"]),
             user_id: text(&payload["user"]["id"]).unwrap_or_default(),
-            workspace: crate::payload::workspace(payload),
+            workspace: crate::interactions::payload::workspace(payload),
             trigger_id: text(&payload["trigger_id"]).unwrap_or_default(),
             view_id: text(&payload["view"]["id"]),
             view_hash: text(&payload["view"]["hash"]),
             channel_id: text(&payload["container"]["channel_id"]),
             message_ts: text(&payload["container"]["message_ts"]),
-            value: crate::submission::value(action),
+            value: crate::interactions::submission::value(action),
             response_url: text(&payload["response_url"]),
             client,
         }
@@ -81,7 +81,7 @@ impl BlockAction {
     /// Fails for an element in a view, which has no response URL, and when Slack refuses the
     /// answer.
     pub async fn respond(&self, reply: Reply) -> laravel::Result<()> {
-        crate::client::respond(self.response_url.as_deref(), &reply).await
+        crate::api::client::respond(self.response_url.as_deref(), &reply).await
     }
 }
 

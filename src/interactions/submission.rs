@@ -2,7 +2,7 @@ use laravel::validation::{InvalidInput, Validate};
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
-use crate::payload::text;
+use crate::interactions::payload::text;
 use crate::{SlackClient, View, Workspace};
 
 /// The fields of a state value that hold what was entered, by element type.
@@ -56,7 +56,7 @@ impl ViewSubmission {
             hash: text(&view["hash"]),
             private_metadata: text(&view["private_metadata"]).unwrap_or_default(),
             user_id: text(&payload["user"]["id"]).unwrap_or_default(),
-            workspace: crate::payload::workspace(payload),
+            workspace: crate::interactions::payload::workspace(payload),
             trigger_id: text(&payload["trigger_id"]),
             values: values(&view["state"]["values"]),
             client,
@@ -208,7 +208,7 @@ impl ViewClosed {
             private_metadata: text(&view["private_metadata"]).unwrap_or_default(),
             is_cleared: payload["is_cleared"].as_bool().unwrap_or(false),
             user_id: text(&payload["user"]["id"]).unwrap_or_default(),
-            workspace: crate::payload::workspace(payload),
+            workspace: crate::interactions::payload::workspace(payload),
             client,
         }
     }

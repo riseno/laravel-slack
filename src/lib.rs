@@ -19,51 +19,39 @@
 //! [`DatabaseTokenStore`] keeps each workspace's bot token for apps installed by OAuth, and each
 //! handler's client has the token of the workspace it came from.
 
-mod action;
-mod chat;
-mod client;
-mod command;
+mod api;
 mod config;
-mod conversations;
-#[cfg(feature = "database")]
-mod database;
-mod endpoint;
 mod error;
 mod event;
-mod files;
+mod http;
+mod interactions;
 mod job;
-mod oauth;
-mod payload;
+mod models;
 mod provider;
-mod shortcut;
-mod signature;
 mod slack;
 mod socket;
-mod submission;
-mod token;
-mod users;
 mod view;
 
-pub use action::BlockAction;
-pub use chat::{Posted, Scheduled};
-pub use client::{AuthTest, SlackClient};
-pub use command::{Command, Reply};
+pub use api::chat::{Posted, Scheduled};
+pub use api::client::{AuthTest, SlackClient};
+pub use api::conversations::{Conversation, Page};
+pub use api::files::{File, Upload, UploadUrl};
+pub use api::users::{Profile, User};
 pub use config::SlackAppConfig;
-pub use conversations::{Conversation, Page};
-#[cfg(feature = "database")]
-pub use database::DatabaseTokenStore;
-pub use endpoint::events;
 pub use error::Error;
 pub use event::{
     AppHomeOpened, AppMention, Event, EventType, MemberJoinedChannel, MessageEvent, ReactionAdded,
     ReactionItem,
 };
-pub use files::{File, Upload, UploadUrl};
-pub use oauth::{Callback, exchange, install, redirect};
+pub use http::endpoint::events;
+pub use http::oauth::{Callback, exchange, install, redirect};
+pub use interactions::action::BlockAction;
+pub use interactions::command::{Command, Reply};
+pub use interactions::shortcut::Shortcut;
+pub use interactions::submission::{ViewClosed, ViewResponse, ViewSubmission};
+#[cfg(feature = "database")]
+pub use models::database::DatabaseTokenStore;
+pub use models::token::{Installation, TokenStore, Workspace};
 pub use provider::SlackServiceProvider;
-pub use shortcut::Shortcut;
 pub use slack::Slack;
-pub use submission::{ViewClosed, ViewResponse, ViewSubmission};
-pub use token::{Installation, TokenStore, Workspace};
-pub use users::{Profile, User};
 pub use view::{Input, View, ViewInfo};

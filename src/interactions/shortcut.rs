@@ -2,7 +2,7 @@ use std::fmt;
 
 use serde_json::Value;
 
-use crate::payload::text;
+use crate::interactions::payload::text;
 use crate::{Error, MessageEvent, Reply, SlackClient, View, ViewInfo, Workspace};
 
 /// A global shortcut, from Slack's shortcuts menu, or a message shortcut, from a message's menu.
@@ -32,7 +32,7 @@ impl Shortcut {
         Self {
             callback_id: text(&payload["callback_id"]).unwrap_or_default(),
             user_id: text(&payload["user"]["id"]).unwrap_or_default(),
-            workspace: crate::payload::workspace(payload),
+            workspace: crate::interactions::payload::workspace(payload),
             trigger_id: text(&payload["trigger_id"]).unwrap_or_default(),
             channel_id: text(&payload["channel"]["id"]),
             message: serde_json::from_value(payload["message"].clone()).ok(),
@@ -68,7 +68,7 @@ impl Shortcut {
     ///
     /// Fails for a global shortcut, which has no response URL, and when Slack refuses the answer.
     pub async fn respond(&self, reply: Reply) -> laravel::Result<()> {
-        crate::client::respond(self.response_url.as_deref(), &reply).await
+        crate::api::client::respond(self.response_url.as_deref(), &reply).await
     }
 }
 

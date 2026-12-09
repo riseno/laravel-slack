@@ -29,15 +29,15 @@ pub struct Command {
     /// The workspace.
     pub team_id: String,
     /// The Enterprise organization.
-    #[serde(default, deserialize_with = "crate::payload::blank")]
+    #[serde(default, deserialize_with = "crate::interactions::payload::blank")]
     pub enterprise_id: Option<String>,
     /// Whether the app is installed on the whole organization.
-    #[serde(default, deserialize_with = "crate::payload::flag")]
+    #[serde(default, deserialize_with = "crate::interactions::payload::flag")]
     pub is_enterprise_install: bool,
     /// What [`open`](Self::open) opens a modal with, within three seconds.
     pub trigger_id: String,
     /// The app's ID.
-    #[serde(default, deserialize_with = "crate::payload::blank")]
+    #[serde(default, deserialize_with = "crate::interactions::payload::blank")]
     pub api_app_id: Option<String>,
     response_url: String,
     #[serde(skip, default = "SlackClient::anonymous")]
@@ -76,7 +76,7 @@ impl Command {
     ///
     /// Fails when Slack refuses the answer, such as after five answers or 30 minutes.
     pub async fn respond(&self, reply: Reply) -> laravel::Result<()> {
-        crate::client::respond(Some(&self.response_url), &reply).await
+        crate::api::client::respond(Some(&self.response_url), &reply).await
     }
 
     pub(crate) fn with_client(mut self, client: SlackClient) -> Self {

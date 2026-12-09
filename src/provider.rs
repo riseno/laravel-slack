@@ -79,6 +79,6 @@ impl ServiceProvider for SlackServiceProvider {
         }
 
         #[cfg(feature = "database")]
-        app.migrations().add(crate::database::migrations());
+        app.migrations().add(crate::models::database::migrations());
     }
 }
