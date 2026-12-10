@@ -7,6 +7,7 @@ description = "Interactive Slack apps for Laravel Rust: slash commands, events, 
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/riseno/laravel-slack"
+homepage = "https://packages.atomesh.io/packages/laravel-slack"
 keywords = ["laravel", "slack", "bolt", "slack-api", "chatops"]
 categories = ["web-programming", "api-bindings"]
 # Git already leaves it out. This keeps it out when packaging outside git too.
