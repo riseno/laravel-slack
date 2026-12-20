@@ -8,12 +8,12 @@ The framework's [`laravel::slack`](https://laravel.com/rust/docs/slack) sends Bl
 
 ## Requirements
 
-Rust 1.99 or newer and `laravel-rust` 0.3.0. For `laravel-rust` 0.2, use laravel-slack 0.1.x.
+Rust 1.99 or newer and `laravel-rust` 0.4.0. For `laravel-rust` 0.3, use `laravel-slack = "0.2"`; for 0.2, use laravel-slack 0.1.x.
 
 ## Install
 
 ```toml
-laravel-slack = "0.2"
+laravel-slack = "0.3"
 ```
 
 ## At a glance
@@ -201,7 +201,7 @@ async fn open(command: Command) -> laravel::Result<Reply> {
 
 #[derive(serde::Deserialize, Validate)]
 struct Deploy {
-    #[validate(required, one_of("api", "web"))]
+    #[validate(required, one_of(["api", "web"]))]
     service: String,
     #[validate(required, starts_with("v"))]
     version: String,
@@ -320,7 +320,7 @@ slack.token_store(laravel_slack::DatabaseTokenStore);
 - The redirect checks the session's `state`, exchanges the code with `oauth.v2.access`, saves the `Installation` in the token store, and sends the browser to `SLACK_INSTALLED_URL`. `exchange(code)` does the exchange for an install flow of your own. [The install's settings](docs/api.md#configuration).
 - Each handler's client has the token of its own workspace, found by `team_id`, or by `enterprise_id` alone for an app installed on a whole Enterprise organization. A workspace without an installation gets a client without a token, whose calls Slack refuses with `not_authed`. Without a store, every client has `SLACK_BOT_TOKEN`.
 - `app_uninstalled`, and a `tokens_revoked` for the bot, delete the workspace's installation.
-- The `database` feature adds `DatabaseTokenStore` and the migration of its `slack_installations` table, which `migrate` runs with yours. Each row is encrypted with `APP_KEY`. Enable your driver's feature too, such as `laravel-rust`'s `database-postgres`, since `laravel-rust` 0.3.0's `database` doesn't build without one.
+- The `database` feature adds `DatabaseTokenStore` and the migration of its `slack_installations` table, which `migrate` runs with yours. Each row is encrypted with `APP_KEY`. Enable your driver's feature too, such as `laravel-rust`'s `database-postgres`, since `laravel-rust` 0.4.0's `database` doesn't build without one.
 - To keep the tokens elsewhere, implement `TokenStore` with `#[async_trait]`.
 
 ## Developing over Socket Mode

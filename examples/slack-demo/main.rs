@@ -192,7 +192,7 @@ mod app {
 
     #[derive(Deserialize, Validate)]
     struct Submitted {
-        #[validate(required, one_of("api", "web", "worker"))]
+        #[validate(required, one_of(["api", "web", "worker"]))]
         service: String,
         #[validate(required, starts_with("v"), max_length(20))]
         version: String,
