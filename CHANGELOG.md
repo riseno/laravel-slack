@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Supports `laravel-rust` 0.5.0, which it now requires. For `laravel-rust` 0.4, stay on 0.3.
+- No changes to the crate's API: 0.5.0's breaking changes (job dispatch returning an `Option`, `retry_on_lost_connection` removed, new `App` fields) don't touch it. The one job dispatch, `.dispatch().await.map(drop)`, ignores the value. The `database` feature's writes are `DELETE`s and a delete-then-insert inside a transaction, so a repeat after a dropped connection changes nothing.
+
 ## 0.3.0
 
 - Supports `laravel-rust` 0.4.0, which it now requires. For `laravel-rust` 0.3, stay on 0.2.

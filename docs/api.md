@@ -36,7 +36,7 @@ The `slack` section's `timeout`, ten seconds by default, is each Web API call's 
 
 | Feature | Adds |
 | --- | --- |
-| `database` | `DatabaseTokenStore` and the migration of its `slack_installations` table. Enable your driver too, such as `laravel-rust`'s `database-postgres`, since `laravel-rust` 0.4.0's `database` doesn't build without one |
+| `database` | `DatabaseTokenStore` and the migration of its `slack_installations` table. Enable your driver too, such as `laravel-rust`'s `database-postgres`, since `laravel-rust` 0.5.0's `database` doesn't build without one |
 
 ## Routes
 
@@ -217,7 +217,7 @@ No variant holds a token, a response URL or an upload URL.
 
 | Mirrored | Because |
 | --- | --- |
-| The `v0` signature check, five minutes either way | `verify` and the HMAC helper it calls, `laravel_core::crypt::hmac`, are private in `laravel-rust-notifications` 0.4.0 |
+| The `v0` signature check, five minutes either way | `verify` and the HMAC helper it calls, `laravel_core::crypt::hmac`, are private in `laravel-rust-notifications` 0.5.0 |
 | Posting to a response URL | `Interaction::respond` is private, and `Interaction` only comes from a button click |
 | The `oauth.v2.access` exchange | `slack::install`'s `Installation` has no Enterprise organization, and an organization's install, whose `team` is `null`, doesn't decode into it |
 
